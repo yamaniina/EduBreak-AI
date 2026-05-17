@@ -13,6 +13,7 @@ from ai.discovery import chat_discovery
 from ai.breakdown import generate_task_tree, save_tree_to_db
 from components.tree_view import render_tree
 from components.todo_dashboard import render_today_todos
+from auth.simple_auth import check_auth, logout
 
 # ─── ページ設定 ───────────────────────────────────────────────
 st.set_page_config(
@@ -32,6 +33,10 @@ except Exception as e:
     st.error(f"データベースの初期化に失敗しました: {e}")
     st.stop()
 
+# ─── 認証チェック（未ログインならログイン画面を表示してstop） ───
+user = check_auth()
+user_id = user["id"]
+
 # ─── session_state 初期化 ─────────────────────────────────────
 st.session_state.setdefault("current_view", "today_todos")
 st.session_state.setdefault("active_root_id", None)
@@ -41,6 +46,12 @@ st.session_state.setdefault("discovery_node_id", None)
 # ─── サイドバー ───────────────────────────────────────────────
 with st.sidebar:
     st.title("🎯 EduBreak AI")
+
+    st.caption(f"👤 {user['display_name']}（{user['role']}）")
+    if st.button("ログアウト", use_container_width=True):
+        logout()
+
+    st.divider()
 
     if st.button("📋 今日のTodo", use_container_width=True):
         st.session_state["current_view"] = "today_todos"
@@ -52,10 +63,15 @@ with st.sidebar:
         st.session_state["discovery_node_id"] = None
         st.rerun()
 
+    if user["role"] == "teacher":
+        st.divider()
+        st.caption("教員メニュー")
+        st.info("生徒一覧（準備中）")
+
     st.divider()
     st.caption("保存済みの目標")
 
-    roots = crud.get_all_roots()
+    roots = crud.get_all_roots(user_id=user_id)
     for root in roots:
         label = root["title"][:20] + "…" if len(root["title"]) > 20 else root["title"]
         if st.button(f"🎯 {label}", key=f"root_{root['id']}", use_container_width=True):
@@ -74,7 +90,7 @@ if st.session_state["current_view"] == "new_goal":
     )
 
     if st.button("目標を登録してAIと話す", type="primary", disabled=not goal_text.strip()):
-        node_id = crud.create_node(title=goal_text.strip(), layer=0)
+        node_id = crud.create_node(title=goal_text.strip(), layer=0, user_id=user_id)
         st.session_state["discovery_node_id"] = node_id
         st.session_state["active_root_id"] = node_id
         st.session_state["discovery_history"] = []
@@ -174,9 +190,9 @@ elif st.session_state["current_view"] == "tree_view":
 
         with col_todo:
             st.subheader("📋 今日のTodo")
-            render_today_todos()
+            render_today_todos(user_id=user_id)
 
 # ─── View: 今日のTodo ─────────────────────────────────────────
 elif st.session_state["current_view"] == "today_todos":
     st.title("📋 今日のTodo")
-    render_today_todos()
+    render_today_todos(user_id=user_id)
