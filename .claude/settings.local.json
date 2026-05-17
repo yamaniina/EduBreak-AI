@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 *)",
+      "Bash(brew install *)",
+      "Bash(gh *)",
+      "Bash(git init *)",
+      "Bash(git branch *)",
+      "Bash(mkdir -p \"/Users/informaticspc/NIINA/EduBreak AI /db\" \"/Users/informaticspc/NIINA/EduBreak AI /ai\" \"/Users/informaticspc/NIINA/EduBreak AI /components\" \"/Users/informaticspc/NIINA/EduBreak AI /auth\")",
+      "Bash(touch \"/Users/informaticspc/NIINA/EduBreak AI /db/__init__.py\" \"/Users/informaticspc/NIINA/EduBreak AI /ai/__init__.py\" \"/Users/informaticspc/NIINA/EduBreak AI /components/__init__.py\" \"/Users/informaticspc/NIINA/EduBreak AI /auth/__init__.py\")"
+    ]
+  }
+}
